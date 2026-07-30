@@ -7,10 +7,19 @@ inputs:
     description: "Run detect-secrets to scan for secrets in the codebase."
     required: false
     default: "true"
+  exclude_files:
+    description: "Regex of paths to skip. Lock files are skipped by default: their hashes are high entropy."
+    required: false
+    default: |-
+      (^|/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|uv\.lock|poetry\.lock|Gemfile\.lock|Cargo\.lock|go\.sum)$
 
 runs:
   using: "composite"
   steps:
+    - name: Checkout code
+      if: ${{ inputs.secrets == 'true' }}
+      uses: p6m7g8-actions/checkout@main
+
     - name: Set up Python 3.14.3
       if: ${{ inputs.secrets == 'true' }}
       uses: actions/setup-python@v6.2.0
@@ -25,4 +34,23 @@ runs:
     - name: Check for Secrets
       if: ${{ inputs.secrets == 'true' }}
       shell: bash
-      run: detect-secrets-hook
+      env:
+        EXCLUDE_FILES: ${{ inputs.exclude_files }}
+      run: |
+        count="$(git ls-files | wc -l | tr -d '[:space:]')"
+        if [ "${count}" -eq 0 ]; then
+          echo "::error::No tracked files in workspace; refusing to pass a scan that inspected nothing."
+          exit 1
+        fi
+
+        args=()
+        if [ -f .secrets.baseline ]; then
+          echo "Using repo-local baseline .secrets.baseline"
+          args+=(--baseline .secrets.baseline)
+        fi
+        if [ -n "${EXCLUDE_FILES}" ]; then
+          args+=(--exclude-files "${EXCLUDE_FILES}")
+        fi
+
+        echo "Scanning ${count} tracked files"
+        git ls-files -z | xargs -0 detect-secrets-hook "${args[@]}"

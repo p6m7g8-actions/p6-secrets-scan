@@ -31,8 +31,11 @@
     "*.yaml": "default"
   },
   "cSpell.words": [
+    "Cloudant",
     "Gollucci",
-    "karancode"
+    "Hmac",
+    "karancode",
+    "Pypi"
   ],
   "[yaml]": {
     "editor.defaultFormatter": "redhat.vscode-yaml"

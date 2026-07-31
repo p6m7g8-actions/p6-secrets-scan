@@ -9,7 +9,7 @@
 
 ```yml
       - name: Build
-        uses: p6m7g8-actions/secrets@main
+        uses: p6m7g8-actions/p6-secrets-scan@main
 ```
 
 The action checks out the repository and scans every git-tracked file with

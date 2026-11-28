@@ -20,11 +20,11 @@ runs:
       if: ${{ inputs.secrets == 'true' }}
       uses: p6m7g8-actions/gh-repo-checkout@main
 
-    - name: Set up Python 3.14.3
+    - name: Set up Python 3.14
       if: ${{ inputs.secrets == 'true' }}
       uses: actions/setup-python@v6.2.0
       with:
-        python-version: 3.14.3
+        python-version: "3.14"
 
     - name: Install detect-secrets
       if: ${{ inputs.secrets == 'true' }}

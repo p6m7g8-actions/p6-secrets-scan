@@ -34,8 +34,7 @@ concurrency:
 jobs:
   build:
     name: build
-    # TEMP bootstrap for the 3.14 pin fix; revert to ubuntu-latest after this merges
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
     steps:
       - name: Build
         uses: p6m7g8-actions/p6-repo-build@main

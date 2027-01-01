@@ -12,6 +12,10 @@ inputs:
     required: false
     default: |-
       (^|/)(package-lock\.json|pnpm-lock\.yaml|yarn\.lock|uv\.lock|poetry\.lock|Gemfile\.lock|Cargo\.lock|go\.sum)$
+  detect_secrets_version:
+    description: "Pinned detect-secrets version installed from PyPI."
+    required: false
+    default: "1.5.0"
 
 runs:
   using: "composite"
@@ -29,7 +33,9 @@ runs:
     - name: Install detect-secrets
       if: ${{ inputs.secrets == 'true' }}
       shell: bash
-      run: pip install detect-secrets
+      env:
+        DETECT_SECRETS_VERSION: ${{ inputs.detect_secrets_version }}
+      run: pip install "detect-secrets==${DETECT_SECRETS_VERSION}"
 
     - name: Check for Secrets
       if: ${{ inputs.secrets == 'true' }}
